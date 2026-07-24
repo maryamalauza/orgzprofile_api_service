@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/mayang/Documents/bismillah-compro/server/api/logs/.abb6fed453ab81c674c054cd5735cf6b06fb8adc-audit.json",
+    "files": [
+        {
+            "date": 1784882409526,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-24-result.log",
+            "hash": "4eeb7dbf7ec9f3611f50a89652807a1c4b50c1a6b365b7f0f58a98ce1fabd0cb"
+        }
+    ],
+    "hashType": "sha256"
+}
