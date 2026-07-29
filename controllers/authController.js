@@ -33,7 +33,7 @@ export const login = async (req, res) => {
             secure: true
         })
 
-        res.status(200).json({status: "00", message: 'Successfully logged in!', data: {username: orgz_users.email, full_name: orgz_users.full_name, orgz_id: orgz_users.orgz_id, orgz_name: orgz_users.orgz_identities.orgz_name, token}})
+        res.status(200).json({status: "00", message: 'Successfully logged in!', data: {username: orgz_users.email, full_name: orgz_users.full_name, avatar: orgz_users.avatar, orgz_id: orgz_users.orgz_id, orgz_name: orgz_users.orgz_identities.orgz_name, token}})
 
     } catch (error) {
         res.status(500).json({status: '01', message: 'Failed log in: ' + error})
