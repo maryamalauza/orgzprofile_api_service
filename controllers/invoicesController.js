@@ -338,7 +338,7 @@ export const createInvoiceMid = async (req, res) => {
     const start = '0000'
     const order = orders[0]?.invoice_number? String(parseInt(orders[0]?.invoice_number.slice(-4)) + 1).padStart(4, '0') : String(1).padStart(4, '0')
 
-    const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}${type || 'CLASS'}-${order}`
+    const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}-${String(type).toUpperCase() || 'CLASS'}-${order}`
 
     // const order =
     const { data, error } = await supabase
@@ -600,7 +600,8 @@ export const createGeneralInvoice = async (req, res) => {
     const start = '0000'
     const order = orders[0]?.invoice_number? String(parseInt(orders[0]?.invoice_number.slice(-4)) + 1).padStart(4, '0') : String(1).padStart(4, '0')
 
-    const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}/${type || 'CLASS'}/${order}`
+    const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}-${String(type).toUpperCase() || 'CLASS'}-${order}`
+    // const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}/${type || 'CLASS'}/${order}`
 
     // const order =
     const { data: orgz_orders, error } = await supabase
