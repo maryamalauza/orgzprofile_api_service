@@ -19,7 +19,8 @@ const allowedOrigins = [
     'https://www.rumahquran-alayman.com',
     'https://15f1-113-11-180-17.ngrok-free.app',
     'https://orgzsprofileapi.vercel.app',
-    'https://institution-profile-aljazariyquranl.vercel.app'
+    'https://institution-profile-aljazariyquranl.vercel.app',
+    'https://institution-profile-admin-aljazariy.vercel.app'
 ]
 
 // (origin, callback) => {

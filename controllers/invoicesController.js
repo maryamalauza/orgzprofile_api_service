@@ -1,6 +1,6 @@
-import axios from 'axios'
 import supabase from '../configs/supabase.js'
 import { logger } from '../core/Logger.js'
+import axios from 'axios'
 
 const PAYMENT_BASE_URL = process.env.PAYMENT_BASE_URL
 const PAYMENT_API_KEY = process.env.PAYMENT_API_KEY
@@ -368,7 +368,9 @@ export const createInvoiceMid = async (req, res) => {
     }
 
 
-    const order_id = invoice_number || '321654'
+    const order_id = invoice_number
+
+    let order_id_ = data[0].id
 
     // const new_orders = {
     //     orgz_id: 'af8361e6-11ff-4800-b996-f2d567a7e56d',
@@ -424,32 +426,62 @@ export const createInvoiceMid = async (req, res) => {
     let user_id = ''
 
     participants.forEach(async element => {
-        // const { data, error } = await supabase
-        //                         .from('users')
-        //                         .insert([
-        //                             { name: element, role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4' },
-        //                         ])
-        //                         .select()
 
-        const { data: orgz_users, error_ou } = await supabase
-                                .from('orgz_users')
-                                .insert([
-                                    { full_name: element, phone_number: phone_number, orgz_role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4'},
-                                ])
-                                .select()
+        let user = ''
 
-        if(user_id == ''){
-            user_id = orgz_users[0].id
+        if(typeof element == 'object'){
+
+            const { data: users, error } = await supabase
+                                    .from('users')
+                                    .insert([
+                                        { name: element.full_name, email: element.email, picture: '-', role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4' },
+                                    ])
+                                    .select()
+
+            user = users[0].id
+
+        }else{
+            const { data: users, error } = await supabase
+                                    .from('users')
+                                    .insert([
+                                        { name: element, picture: '-', role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4' },
+                                    ])
+                                    .select()
+
+            user = users[0].id
+
         }
 
+        const { data: orgz_users, error_ou } = await supabase
+                                                .from('orgz_users')
+                                                .insert([
+                                                    { full_name: element.full_name, phone_number: element.phone_number, email: element.email, orgz_role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4', avatar: '',
+                                                        orgz_id: orgz_id, is_active: true, user_id: user},
+                                                ])
+                                                .select()
+
+        console.log('element', element, orgz_users, error_ou)
+
+        user_id = orgz_users[0].id
+
+
     });
+
+    const order_details = {
+        orgz_id: orgz_id, order_id: order_id_, original_price: total_price, price: total_price, seed_amount: amount, orgz_product_id: class_id, amount: amount
+    }
+
+    console.log('user_id', user_id, order_id_, order_details)
 
     const { data: orgz_order_details, error_od } = await supabase
                             .from('orgz_order_details')
                             .insert([
-                                { orgz_id: orgz_id, order_id: data[0].id, original_price: total_price, price: total_price, seed_amount: amount, orgz_product_id: class_id, amount: amount, created_by: user_id},
+                                order_details
                             ])
                             .select()
+
+    console.log('orgz_order_details', orgz_order_details)
+
     if(error_od){
         logger.error('Error when create order detail')
         return res.status(500).json({message: 'Error when create order: ' + error})
@@ -458,15 +490,22 @@ export const createInvoiceMid = async (req, res) => {
 
     let date_now = new Date()
     let hours = date_now.getHours()
-    let new_hours = hours + 60
-    let expired_at = date_now.setMinutes(new_hours)
+    let new_hours = hours + 24
+    let expired_at = date_now.setHours(new_hours)
+
+    console.log('expired_at', new Date(expired_at).toDateString())
+
+    const order_payments = { orgz_id: orgz_id, order_id: order_id_, expired_at: new Date(expired_at).toISOString(), payment_status: 'pending', payment_method: '-', va_number: '-', contact_phone_number: '-', reference_id: '-', status_code: '-', bank_code: '-' }
+
 
     const { data: orgz_order_payments, error_op } = await supabase
-                            .from('orgz_order_payments')
-                            .insert([
-                            { orgz_id: orgz_id, order_id: data[0].id, expired_at: expired_at, payment_status: 'pending', created_by: user_id },
-                            ])
-                            .select()
+                                                    .from('orgz_order_payments')
+                                                    .insert([ order_payments
+                                                    ])
+                                                    .select()
+
+    console.log('orgz_order_payments', orgz_order_payments, order_payments, error_op)
+
     if(error_op){
         logger.error('Error when create order payment')
         return res.status(500).json({message: 'Error when create order: ' + error})
@@ -499,16 +538,17 @@ export const createInvoiceMid = async (req, res) => {
             //     price: parseInt(total_price),
             //     quantity: amount,
             //     name: class_name,
-            //     category: type
+
             // }],
-            // "customer_details": {
-            //     "first_name": "salma",
-            //     "last_name": "-",
-            //     "email": "-",
-            //     "phone": phone_number
+            // customer_details: {
+            //     first_name: typeof participants[0] == 'object'? participants[0].full_name : participants[0],
+            //     last_name: "-",
+            //     email: "-",
+            //     phone: phone_number || typeof participants[0] == 'object'? participants[0].phone_number : 0
             // }
         }
         // "merchant_name": 'RQA'
+        // category: type
 
         console.log(transaction)
 

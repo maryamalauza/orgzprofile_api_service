@@ -6,11 +6,6 @@
     "auditLog": "/Users/mayang/Documents/bismillah-compro/server/api/logs/.abb6fed453ab81c674c054cd5735cf6b06fb8adc-audit.json",
     "files": [
         {
-            "date": 1784882409526,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-24-result.log",
-            "hash": "4eeb7dbf7ec9f3611f50a89652807a1c4b50c1a6b365b7f0f58a98ce1fabd0cb"
-        },
-        {
             "date": 1785185756432,
             "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-28-result.log",
             "hash": "f12822bbba54eb15b22aeac7d24134911f3cf4b149f84222be0aea4e22e01e49"
@@ -19,6 +14,21 @@
             "date": 1785267892142,
             "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-29-result.log",
             "hash": "c0cce6558843a373017f94f5fe618bd77661a0ea82907a2de186df3213b2efa7"
+        },
+        {
+            "date": 1786083255887,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-07-result.log",
+            "hash": "dbb461225abe0e31f73ab2aad42f7aa496a51d0c23bcc02ab1708fd3ec91f988"
+        },
+        {
+            "date": 1786131651772,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-08-result.log",
+            "hash": "e8fdfba7cc276ff69ba3754468526bd15b00c5428d493c3cd4ab0e51c9465145"
+        },
+        {
+            "date": 1786297804411,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-10-result.log",
+            "hash": "5ccb35a2b7d12a6dc6b04315100e2a232ae40f62c7fa1189288a594e99b9fdff"
         }
     ],
     "hashType": "sha256"
