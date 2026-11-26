@@ -17,6 +17,7 @@ const allowedOrigins = [
     'http://localhost:3002',
     'http://localhost:3004',
     'https://www.rumahquran-alayman.com',
+    'https://rqa-lilac.vercel.app',
     'https://15f1-113-11-180-17.ngrok-free.app',
     'https://orgzsprofileapi.vercel.app',
     'https://institution-profile-aljazariyquranl.vercel.app',
