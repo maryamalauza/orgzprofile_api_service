@@ -6,29 +6,19 @@
     "auditLog": "/Users/mayang/Documents/bismillah-compro/server/api/logs/.abb6fed453ab81c674c054cd5735cf6b06fb8adc-audit.json",
     "files": [
         {
-            "date": 1785185756432,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-28-result.log",
-            "hash": "f12822bbba54eb15b22aeac7d24134911f3cf4b149f84222be0aea4e22e01e49"
+            "date": 1795859009139,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-11-28-result.log",
+            "hash": "35101cc1dd219d83928bcb626324efb621dea7f93e103106450aae34d2e4e87f"
         },
         {
-            "date": 1785267892142,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-07-29-result.log",
-            "hash": "c0cce6558843a373017f94f5fe618bd77661a0ea82907a2de186df3213b2efa7"
+            "date": 1796060987320,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-12-01-result.log",
+            "hash": "7916d46012ac8beb45333c4d3729935a524f2b8c0ee7c5e85a23bed667332dff"
         },
         {
-            "date": 1786083255887,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-07-result.log",
-            "hash": "dbb461225abe0e31f73ab2aad42f7aa496a51d0c23bcc02ab1708fd3ec91f988"
-        },
-        {
-            "date": 1786131651772,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-08-result.log",
-            "hash": "e8fdfba7cc276ff69ba3754468526bd15b00c5428d493c3cd4ab0e51c9465145"
-        },
-        {
-            "date": 1786297804411,
-            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-08-10-result.log",
-            "hash": "5ccb35a2b7d12a6dc6b04315100e2a232ae40f62c7fa1189288a594e99b9fdff"
+            "date": 1796359937849,
+            "name": "/Users/mayang/Documents/bismillah-compro/server/api/logs/2026-12-04-result.log",
+            "hash": "c69d0b7a7c159caa2f7a6d5525acc36fdfbd1a8a5b0e238b7bb310657079ff7d"
         }
     ],
     "hashType": "sha256"

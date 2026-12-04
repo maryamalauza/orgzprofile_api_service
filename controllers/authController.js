@@ -2,7 +2,9 @@ import supabase from "../configs/supabase.js"
 import bcrypt from "bcrypt"
 import jwt from 'jsonwebtoken'
 
-const ROLE_ID = process.env.DEFAULT_CUSTOMER_ROLE_ID
+const USER_ROLE_ID = process.env.DEFAULT_CUSTOMER_ROLE_ID
+const ADMIN_ROLE_ID = process.env.DEFAULT_ADMIN_ROLE_ID
+const AVATAR_MALE = process.env.DEFAULT_CUSTOMER_MALE_AVATAR ?? ""
 
 export const login = async (req, res) => {
     try {
@@ -44,10 +46,10 @@ export const login = async (req, res) => {
 export const register = async (req, res) => {
     console.log(req.body, req.header)
     try {
-        const { email, password, type } = req.body
+        const { email, password, full_name, type } = req.body
 
-        const salt = bcrypt.genSalt(10)
-        const hashed_password = bcrypt.hash(password, salt)
+        const salt = await bcrypt.genSalt(10)
+        const hashed_password = await bcrypt.hash(password, salt)
 
         const { data, error } = await supabase.from('orgz_users')
                                 .select('*')
@@ -59,23 +61,34 @@ export const register = async (req, res) => {
             return res.json({status: '01', message: 'email not available.'})
         }
 
-        const { user, user_err } = await supabase.auth.signUp({
-            email: email,
-            password: hashed_password,
-        })
+        if(type == 'admin'){
 
-        if(err){
-            return res.json({status: '01', message: 'Failed to register.'})
+            const { user, user_err } = await supabase.auth.signUp({
+                email: email,
+                password: hashed_password,
+            })
+
+        console.log('user', user)
+
+            if(user_err){
+                return res.json({status: '01', message: 'Failed to register: ' + user_err})
+            }
+
         }
+
+
+        const role_id = type == 'admin' ? ADMIN_ROLE_ID : USER_ROLE_ID
 
         const { users, users_err } = await supabase
                                 .from('users')
                                 .insert([
-                                    { email: email, role_id: ROLE_ID, picture: AVATAR_MALE },
+                                    { name: full_name, email: email, role_id: role_id, picture: AVATAR_MALE },
                                 ])
                                 .select().single()
-        if(error){
-            return res.json({status: '01', message: 'Failed to register.'})
+        console.log('users', users)
+
+        if(users_err){
+            return res.json({status: '01', message: 'Failed to register: ' + users_err})
         }
 
         const { data: orgz_users, orgz_users_error } = await supabase
@@ -94,13 +107,13 @@ export const register = async (req, res) => {
                                 .select()
 
         if(orgz_users_error){
-            return res.json({status: '01', message: 'Failed to register.'})
+            return res.json({status: '01', message: 'Failed to register: ' + orgz_users_error})
         }
 
         res.json({status: "00", message: 'Successfully register!'})
 
     } catch (error) {
-        res.json({status: '01', message: 'Failed to register.'})
+        res.json({status: '01', message: 'Failed to register: ' + error})
     }
 
 }

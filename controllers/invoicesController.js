@@ -293,6 +293,217 @@ export const createInvoice = async (req, res) => {
 
 export const createInvoiceMid = async (req, res) => {
   try {
+
+    const {participants, phone_number, class_name, class_id, packet, category, type, total_price, amount, discount, promo_code, admin_fee} = req.body
+
+    const transaction_date = new Date().toISOString()
+
+    const orgz_id = req.headers.oi
+
+    // -- validate packet
+
+    const { data: orgz_packets, error_p } = await supabase
+                                        .from('orgz_packets')
+                                        .select("*")
+                                        .eq('code', packet)
+                                        .is('deleted_at', null)
+
+    if(error_p){
+        logger.error('Error get packet info')
+        res.status(400).json({message: 'Packet not found'})
+    }
+
+
+    const { data: orgz_products, error_products } = await supabase
+                                        .from('orgz_products')
+                                        .select("id")
+                                        .eq('slug', class_id)
+                                        .is('deleted_at', null)
+
+    if(error_products){
+        logger.error('Error get product info')
+        res.status(400).json({message: 'Product not found'})
+    }
+
+
+    // -- generate new invoice
+
+    const prefix = 'INO'
+    const { data: orders, error_o } = await supabase
+                            .from('orgz_orders')
+                            .select('*')
+                            .eq('orgz_id', orgz_id)
+                            .is('deleted_at', null)
+                            .order('created_at', {ascending: false})
+                            .limit(1)
+
+    if(error_o){
+        logger.error('Error when request invoice: ' + error_o)
+        return res.status(500).json({message: 'Error when request invoice'})
+    }
+
+    const start = '0000'
+    const order = orders[0]?.invoice_number? String(parseInt(orders[0]?.invoice_number.slice(-4)) + 1).padStart(4, '0') : String(1).padStart(4, '0')
+
+    const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}-${String(type).toUpperCase() || 'CLASS'}-${order}`
+
+    // -- create new order with new generated invoice
+    const { data, error } = await supabase
+                            .from('orgz_orders')
+                            .insert([{
+                                    total_price: parseInt(total_price),
+                                    total_amount: parseInt(amount),
+                                    total_discount: parseInt(discount) || 0,
+                                    promo_code: promo_code,
+                                    admin_fee: 0,
+                                    // created_by: ,
+                                    order_status: 'pending',
+                                    // orgz_user_id uuid null,
+                                    orgz_id: orgz_id,
+                                    orgz_packet_id: orgz_packets.id,
+                                    invoice_number: invoice_number
+                                }
+                            ])
+                            .select()
+
+    if(error){
+        logger.error('Error when create order')
+        return res.status(500).json({message: 'Error when create order: ' + error})
+
+    }
+
+    // -- save all participants
+
+    let order_id_ = data[0].id
+
+    participants.forEach(async element => {
+
+        let user = ''
+
+        if(typeof element == 'object'){
+
+            const { data: users, error } = await supabase
+                                    .from('users')
+                                    .insert([
+                                        { name: element.full_name, email: element.email, picture: '-', role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4' },
+                                    ])
+                                    .select()
+
+            user = users[0].id
+
+        }else{
+            const { data: users, error } = await supabase
+                                    .from('users')
+                                    .insert([
+                                        { name: element, picture: '-', role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4' },
+                                    ])
+                                    .select()
+
+            user = users[0].id
+
+        }
+
+        const { data: orgz_users, error_ou } = await supabase
+                                                .from('orgz_users')
+                                                .insert([
+                                                    { full_name: element.full_name, phone_number: element.phone_number, email: element.email, orgz_role_id: '6a1fcfd1-8bb6-4176-852c-7e5378804bb4', avatar: '',
+                                                        orgz_id: orgz_id, is_active: true, user_id: user},
+                                                ])
+                                                .select()
+
+        user_id = orgz_users[0].id
+
+
+    });
+
+    const order_details = {
+        orgz_id: orgz_id, order_id: order_id_, original_price: total_price, price: total_price, seed_amount: amount, orgz_product_id: orgz_products[0].id, amount: amount
+    }
+
+    // -- save the requestes class to order_details
+
+    const { data: orgz_order_details, error_od } = await supabase
+                            .from('orgz_order_details')
+                            .insert([
+                                order_details
+                            ])
+                            .select()
+
+    if(error_od){
+        logger.error('Error when create order detail')
+        return res.status(500).json({message: 'Error when create order: ' + error})
+
+    }
+
+    // -- calculate expiry invoice and save to order_payments
+
+    let date_now = new Date()
+    let hours = date_now.getHours()
+    let new_hours = hours + 24
+    let expired_at = date_now.setHours(new_hours)
+
+    const order_payments = { orgz_id: orgz_id, order_id: order_id_, expired_at: new Date(expired_at).toISOString(), payment_status: 'pending',
+        payment_method: '-', va_number: '-', contact_phone_number: '-', reference_id: '-', status_code: '-', bank_code: '-' }
+
+
+    const { data: orgz_order_payments, error_op } = await supabase
+                                                    .from('orgz_order_payments')
+                                                    .insert([ order_payments
+                                                    ])
+                                                    .select()
+
+    if(error_op){
+        logger.error('Error when create order payment')
+        return res.status(500).json({message: 'Error when create order: ' + error})
+
+    }
+
+    if(data){
+
+        const username = process.env.SERVER_MODE == 'development'?process.env.PG_SANDBOX_SERVER_KEY: process.env.PG_PROD_SERVER_KEY
+
+        // -- base64-encoded using btoa
+        const AUTH_STRING = 'Basic ' + btoa(username + ":")
+
+        // -- base64-encoded using Object Buffer
+        // const AUTH_STRING = 'Basic ' + new Buffer(username + ":").toString('base64')
+
+        // -- transaction data for consume API payment gateway integration
+        const transaction = {
+            transaction_details: {
+                order_id: invoice_number,
+                gross_amount: parseInt(total_price)
+            }
+        }
+
+        // -- payment gateway integration to request new invoice -- SC: Midtrans
+
+        await axios.post(`${PG_API_URL}/transactions`, transaction, {headers: {accept: 'application/json', 'content-type': 'application/json', Authorization: AUTH_STRING}})
+                    .then(async result => {
+                        console.log('result', result)
+                        if(result.status == 201){
+
+                            // -- response ok if invoice successfully created
+
+                            res.status(200).json({error: false, message: 'Successfull create invoice', data: {token: result.data.token,
+                                payment_url: result.data.redirect_url, transaction_date: transaction_date}})
+
+                        }
+                    })
+                    .catch(error => {
+                        return res.status(400).json({error: true, message: 'Error when create invoice: ' + error})
+                    })
+
+    }
+
+
+  } catch (error) {
+    return res.status(500).json({error: 'Error when create invoice ' + error})
+  }
+}
+
+export const createInvoiceMid_ = async (req, res) => {
+  try {
     // req.cookie
 
     // const {products, total_amount, total_price, admin_fee, total_discount, promo_code} = req.body
@@ -533,6 +744,10 @@ export const createInvoiceMid = async (req, res) => {
                 order_id: invoice_number,
                 gross_amount: parseInt(total_price)
             },
+            gopay: {
+                enable_callback: true,
+                callback_url: `${CLIENT_URL}/class/${class_id}`
+            }
             // item_details: [{
             //     id: class_id,
             //     price: parseInt(total_price),
@@ -608,10 +823,6 @@ export const createInvoiceMid = async (req, res) => {
 
 export const createGeneralInvoice = async (req, res) => {
   try {
-    // req.cookie
-
-    // const {products, total_amount, total_price, admin_fee, total_discount, promo_code} = req.body
-    // const uni = req.user.uni
 
     const {participant, phone_number, class_name, class_id, type, total_price, amount, discount, promo_code, admin_fee} = req.body
 
@@ -619,7 +830,7 @@ export const createGeneralInvoice = async (req, res) => {
 
     const orgz_id = req.headers.oi
 
-    console.log(orgz_id, req.headers)
+    // -- create new Invoice
 
     const prefix = 'INO'
     const { data: orders, error_o } = await supabase
@@ -630,8 +841,6 @@ export const createGeneralInvoice = async (req, res) => {
                             .order('created_at', {ascending: false})
                             .limit(1)
 
-    console.log('orders', orders, error_o, orders[0]?.invoice_number)
-
     if(error_o){
         logger.error('Error when request invoice: ' + error_o)
         return res.status(500).json({message: 'Error when request invoice'})
@@ -641,9 +850,8 @@ export const createGeneralInvoice = async (req, res) => {
     const order = orders[0]?.invoice_number? String(parseInt(orders[0]?.invoice_number.slice(-4)) + 1).padStart(4, '0') : String(1).padStart(4, '0')
 
     const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}-${String(type).toUpperCase() || 'CLASS'}-${order}`
-    // const invoice_number = `${prefix}${String(new Date().getFullYear()).slice(-2)}/${type || 'CLASS'}/${order}`
 
-    // const order =
+    // -- insert new order with new generated invoice
     const { data: orgz_orders, error } = await supabase
                             .from('orgz_orders')
                             .insert([{
@@ -660,8 +868,6 @@ export const createGeneralInvoice = async (req, res) => {
                                 }
                             ])
                             .select()
-
-    console.log('invoice_number', invoice_number, orgz_orders, error)
 
     if(error){
         logger.error('Error when create order')
@@ -689,7 +895,7 @@ export const createGeneralInvoice = async (req, res) => {
         }
     }
 
-    console.log('orgz_orders', orgz_orders, orgz_orders[0].id)
+
 
     const order_id = orgz_orders[0].id
 
